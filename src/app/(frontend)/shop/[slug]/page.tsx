@@ -18,16 +18,24 @@ export default async function ProductPage({ params }: { params: Params }) {
     collection: 'products',
     where: { slug: { equals: slug } },
     limit: 1,
-    depth: 2, // Need depth 2 for images inside arrays
+    depth: 2,
   })
 
   const product = result.docs[0]
   if (!product) notFound()
 
+  // Define isDigital here so it's available in the return statement
+  const isDigital = product.type === 'digital'
+
+  // Determine the image to show (Preview for digital, main image for physical)
   const mainImage =
-    product.images && product.images.length > 0 && typeof product.images[0].image === 'object'
-      ? product.images[0].image
-      : null
+    isDigital && product.previewImage
+      ? typeof product.previewImage === 'object'
+        ? product.previewImage
+        : null
+      : product.images && product.images.length > 0 && typeof product.images[0].image === 'object'
+        ? product.images[0].image
+        : null
 
   return (
     <main style={{ maxWidth: 960, margin: '0 auto', padding: '3rem 1.5rem' }}>
@@ -75,7 +83,6 @@ export default async function ProductPage({ params }: { params: Params }) {
               <div style={{ width: '100%', height: '100%', background: '#222' }} />
             )}
           </div>
-          {/* If you have multiple images, you'd map through them here */}
         </div>
 
         {/* Right: Details & Add to Cart */}
@@ -90,6 +97,27 @@ export default async function ProductPage({ params }: { params: Params }) {
           </div>
 
           <AddToCartForm product={product} />
+
+          {/* Digital Delivery Notice */}
+          {isDigital && (
+            <div
+              style={{
+                marginTop: '2rem',
+                padding: '1rem',
+                background: '#111',
+                borderRadius: 8,
+                border: '1px solid #222',
+                fontSize: '0.85rem',
+                opacity: 0.7,
+              }}
+            >
+              <p style={{ margin: 0, fontWeight: 600, marginBottom: '0.5rem' }}>Digital Delivery</p>
+              <p style={{ margin: 0 }}>
+                You will receive a secure download link for the editable files immediately after
+                purchase.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </main>
